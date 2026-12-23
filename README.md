@@ -102,3 +102,66 @@ Compare the second Python digest with sha256sum. They should match. Check the fi
 - hashing.py reads 64 KiB blocks in binary mode and produces a 64-character hexadecimal digest.
 - monitor.py runs a recursive Observer. The on_created, on_modified and on_deleted callbacks share a handler that skips directories and prints each file event.
 - One save can generate multiple notifications. Editors that save by renaming a temporary file can generate move events outside these three callbacks.
+
+## Check file integrity with SHA-256
+
+Hashing turns a sequence of bytes into a fixed-size digest. SHA-256 pads the
+input and mixes each 512-bit block into its internal state over 64 rounds.
+Python's hashlib handles these steps. Feeding the same bytes in 64 KiB reads
+keeps memory use bounded and gives the same 256-bit result as a single read.
+
+Use the module independently with Python 3.9 or later. Watchdog is optional
+for these commands.
+
+~~~sh
+python3 hashing.py README.md
+python3 demo_hashing.py
+python3 -m unittest -v test_hashing
+~~~
+
+The demo hashes a temporary file twice, changes `abc` to `abb` (one bit),
+empties it and tries missing, empty and directory paths. The large change in
+the digest after a one-bit edit illustrates the avalanche effect.
+
+~~~text
+BASELINE     ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad
+UNCHANGED    ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad
+CHANGED      715edf8ba8729420cd4d1ce85ed61954a9f531f8c548df728c407effe839296d
+EMPTY        e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+SCAN FAILED  FileNotFoundError
+SCAN FAILED  ValueError
+SCAN FAILED  IsADirectoryError
+~~~
+
+Import the function from another module. Both strings and Path objects work.
+
+~~~python
+from hashing import sha256
+
+def content_changed(path, trusted_digest):
+    return sha256(path) != trusted_digest
+~~~
+
+Record the digest of a known-good file in protected storage. Compare later
+scans against that baseline and approve changes before replacing it. A mismatch
+detects changed bytes. Track renames, permissions and timestamps separately.
+Use stable files or snapshots since concurrent writes can affect a read.
+The function follows symlinks to regular files.
+
+A failed scan raises an exception. Keep the baseline intact and report the
+failure separately, as shown in [the demo](demo_hashing.py).
+
+| Condition | Result |
+| --- | --- |
+| Empty file | Valid digest shown above |
+| Missing file or denied access | FileNotFoundError or PermissionError |
+| Directory | IsADirectoryError |
+| Unsupported path type | TypeError |
+| Empty path, embedded NUL or special file | ValueError |
+| Read failure | OSError, with no partial digest |
+| Unexpected hashing failure | HashingError with the original cause |
+
+The command line reports failures on stderr, continues with remaining files
+and exits with status 1 if any file failed. The hashing tests use a 32 MiB
+binary file plus three trailing bytes to exercise the final short read.
+They simulate permission denial, interrupted reads and a failing hash backend.
