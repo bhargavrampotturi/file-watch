@@ -165,3 +165,35 @@ The command line reports failures on stderr, continues with remaining files
 and exits with status 1 if any file failed. The hashing tests use a 32 MiB
 binary file plus three trailing bytes to exercise the final short read.
 They simulate permission denial, interrupted reads and a failing hash backend.
+
+## Create a file integrity baseline
+
+Start with a trusted, quiet directory. A baseline records what existed and
+what each file contained at that time. From the project folder, run
+
+~~~sh
+python3 baseline.py "$HOME/Documents" baseline.json
+python3 -m unittest -v test_baseline
+~~~
+
+Choose an existing input directory and an unused output filename outside it.
+Keep the JSON private and protected from edits. The command refuses to
+overwrite an existing reference. Use a fresh name for another scan.
+
+The scanner visits regular files recursively, including hidden and empty files.
+It skips symbolic links below the root and special files. The hashing module
+streams each file through SHA-256. The command prints the digest and absolute
+path. In JSON, `files` maps each absolute path to its digest. The remaining
+fields record the root, algorithm, UTC creation time, completion flag and
+errors by path. No database or Watchdog installation is required.
+
+Exit code 0 means the scan completed. Code 1 means some entries failed and
+the saved JSON has `complete: false`. Review `errors` and retry before trusting
+that reference. Code 2 indicates invalid input or a root or output failure.
+Discard unfinished output after a write failure. The scanner checks for file
+changes during hashing, but a live directory walk is not an atomic snapshot.
+
+For later checks, compare two complete scans of the same root using the
+same algorithm. Paths appearing only in the newer map are additions. Paths
+only in the original are deletions. A shared path with a different digest
+indicates a content change. A rename appears as a deletion and an addition.

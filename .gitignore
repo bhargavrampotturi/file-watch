@@ -1,3 +1,7 @@
 .venv/
 __pycache__/
 *.pyc
+
+# Local FIM references contain absolute paths
+baseline.json
+*.baseline.json
