@@ -1,6 +1,6 @@
 # File Watch
 
-Compute SHA-256 file hashes with Python's hashlib and detect file creation, modification and deletion with Watchdog.
+List files recursively, compute SHA-256 file hashes with Python's hashlib and detect file creation, modification and deletion with Watchdog.
 
 ## Set up Kali Linux in VMware
 
@@ -28,6 +28,41 @@ python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
 ~~~
+
+## Scan a directory on Kali
+
+From the project folder, run a one-time inventory with Python 3.9 or later.
+The scanner uses only the standard library. Run it as your normal user.
+
+~~~sh
+python3 scanner.py "$HOME/Documents"
+python3 -m unittest -v test_scanner
+~~~
+
+For a repeatable demo, create a fresh folder with two files at different depths.
+
+~~~sh
+folder=$(mktemp -d)
+mkdir -p "$folder/docs/reports"
+printf 'hello' > "$folder/notes.txt"
+printf 'id,status\n' > "$folder/docs/reports/results.csv"
+python3 scanner.py "$folder"
+~~~
+
+Expect both absolute paths and the summary `Files found = 2 | Errors = 0`.
+Each record includes the name, final extension, MIME type inferred from the
+filename, size in bytes and UTC modification time. The scanner reads metadata
+without opening file contents.
+
+`os.walk` visits nested directories and `lstat` filters out special files
+and symbolic links. Hidden regular files are included. To reuse the module,
+iterate over `scan(directory, on_error)` from scanner.py. The callback receives
+the affected path and exception.
+
+The CLI reports access errors on stderr and keeps scanning accessible entries.
+Exit code 0 means success, 1 means an incomplete inventory and 2 means invalid
+input or startup failure. Run `python3 scanner.py "$folder/missing"` to try
+a missing path.
 
 ## Run the demo and tests
 
