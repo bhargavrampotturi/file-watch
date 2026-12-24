@@ -1,0 +1,25 @@
+SELECT * FROM monitored_files ORDER BY file_id;
+file_id | file_name | file_path | file_size | extension | modified_at
+1 | config.ini | /demo/samples/config.ini | 17 | .ini | 2026-12-24T05:28:39.919584+00:00
+2 | notes.txt | /demo/samples/notes.txt | 11 | .txt | 2026-12-24T05:28:39.592363+00:00
+3 | roles.csv | /demo/samples/roles.csv | 25 | .csv | 2026-12-24T05:28:39.593273+00:00
+
+SELECT * FROM file_hashes ORDER BY hash_id;
+hash_id | file_id | sha256 | calculated_at
+1 | 1 | ef42ce1c297af00ff95a68bfc75f3b0b1fce46b107c57116ee82a1590844211d | 2026-12-24T05:28:39.620524+00:00
+2 | 2 | 4c4307314be71257eecdb56b0fd16a957bf6b44005077f2b7b996dc3af7c353c | 2026-12-24T05:28:39.665569+00:00
+3 | 3 | f5e55a81c6c2aebc133d7a914b8c74b3c16152b9a738c059b0b65ab6a4101724 | 2026-12-24T05:28:39.849483+00:00
+4 | 1 | 955b026a28434dbdbfc2244794eab6b952770ce7af3acf1b1fa9aed27e5fea26 | 2026-12-24T05:28:39.920656+00:00
+
+SELECT * FROM baseline_records ORDER BY baseline_id;
+baseline_id | file_id | hash_id | original_sha256 | created_at | status
+1 | 1 | 1 | ef42ce1c297af00ff95a68bfc75f3b0b1fce46b107c57116ee82a1590844211d | 2026-12-24T05:28:39.642737+00:00 | active
+2 | 2 | 2 | 4c4307314be71257eecdb56b0fd16a957bf6b44005077f2b7b996dc3af7c353c | 2026-12-24T05:28:39.689556+00:00 | active
+3 | 3 | 3 | f5e55a81c6c2aebc133d7a914b8c74b3c16152b9a738c059b0b65ab6a4101724 | 2026-12-24T05:28:39.866130+00:00 | active
+
+SELECT file_name,baseline_id,hash_id,result FROM integrity_report ORDER BY file_id;
+file_name | baseline_id | hash_id | result
+config.ini | 1 | 4 | CHANGED
+notes.txt | 2 | 2 | MATCH
+roles.csv | 3 | 3 | MATCH
+

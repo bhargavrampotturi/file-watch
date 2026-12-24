@@ -1,0 +1,15 @@
+test_changed_content_and_explicit_reapproval (test_fim.Storage.test_changed_content_and_explicit_reapproval) ... ok
+test_duplicate_active_baseline (test_fim.Storage.test_duplicate_active_baseline) ... ok
+test_duplicate_path (test_fim.Storage.test_duplicate_path) ... ok
+test_invalid_digest_rolls_back_update (test_fim.Storage.test_invalid_digest_rolls_back_update) ... ok
+test_invalid_size_and_timestamp (test_fim.Storage.test_invalid_size_and_timestamp) ... ok
+test_missing_file (test_fim.Storage.test_missing_file) ... ok
+test_orphan_hash_and_mismatched_baseline (test_fim.Storage.test_orphan_hash_and_mismatched_baseline) ... ok
+test_precomputed_hash_and_no_baseline (test_fim.Storage.test_precomputed_hash_and_no_baseline) ... ok
+test_reopen_and_retrieve_multiple_files (test_fim.Storage.test_reopen_and_retrieve_multiple_files) ... ok
+test_stale_approval_and_baseline_edit (test_fim.Storage.test_stale_approval_and_baseline_edit) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.799s
+
+OK

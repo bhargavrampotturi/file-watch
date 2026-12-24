@@ -197,3 +197,7 @@ For later checks, compare two complete scans of the same root using the
 same algorithm. Paths appearing only in the newer map are additions. Paths
 only in the original are deletions. A shared path with a different digest
 indicates a content change. A rename appears as a deletion and an addition.
+
+## SQLite integrity monitoring
+
+[SQLite setup and examples](sqlite_fim/README.md) cover scan history, explicit baseline approval and content comparisons. Run `python -m sqlite_fim.demo sqlite_fim/run` from the repository root to try the three-file demo in a new directory. The existing JSON baseline workflow remains available.

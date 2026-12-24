@@ -1,0 +1,12 @@
+INSERT  config.ini   file=1  hash=1  baseline=1
+INSERT  notes.txt    file=2  hash=2  baseline=2
+INSERT  roles.csv    file=3  hash=3  baseline=3
+UPDATE  config.ini   12 -> 17 bytes
+Original  ef42ce1c297af00ff95a68bfc75f3b0b1fce46b107c57116ee82a1590844211d
+Latest    955b026a28434dbdbfc2244794eab6b952770ce7af3acf1b1fa9aed27e5fea26
+
+config.ini      17 bytes    CHANGED
+notes.txt       11 bytes    MATCH
+roles.csv       25 bytes    MATCH
+integrity_check [('ok',)]
+foreign_key_check no violations
