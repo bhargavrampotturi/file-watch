@@ -5,3 +5,12 @@ __pycache__/
 # Local FIM references contain absolute paths
 baseline.json
 *.baseline.json
+
+# Keep local scan data and practice files out of commits
+*.db
+*.db-*
+*.sqlite
+*.sqlite3
+!sqlite_fim/example/fim.db
+FIM_Demo/
+practice/sandbox/

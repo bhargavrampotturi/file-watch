@@ -22,7 +22,12 @@ def signature(s):
 
 
 class FIMDatabase:
-    def __init__(self, database):
+    def __init__(self, database, *, readonly=False):
+        if readonly:
+            uri = Path(database).resolve(strict=True).as_uri() + "?mode=ro"
+            self.db = sqlite3.connect(uri, uri=True)
+            self.db.row_factory = sqlite3.Row
+            return
         schema = Path(__file__).with_name("schema.sql").read_text(encoding="utf8")
         self.db = sqlite3.connect(database, timeout=5, isolation_level="IMMEDIATE")
         self.db.row_factory = sqlite3.Row
@@ -106,3 +111,75 @@ class FIMDatabase:
     def history(self, file_id):
         return self.db.execute("SELECT * FROM file_hashes WHERE file_id=? ORDER BY hash_id",
                                (file_id,)).fetchall()
+
+    def active_hashes(self, root):
+        """Scope approved paths lexically. Old paths may no longer resolve."""
+        rows = self.db.execute("""
+            SELECT f.file_path, b.original_sha256
+            FROM baseline_records AS b
+            JOIN monitored_files AS f ON f.file_id = b.file_id
+            WHERE b.status = 'active'
+        """)
+        return {Path(name): digest for name, digest in rows
+                if root in Path(name).parents}
+
+    def compare(self, directory):
+        """Read a fresh snapshot without recording or approving observations."""
+        from baseline import scan_directory
+
+        root = Path(directory).expanduser().resolve(strict=True)
+        bound = self.db.execute(
+            "SELECT 1 FROM sqlite_master WHERE type='table' AND name='monitor_root'"
+        ).fetchone()
+        if bound and self.db.execute("SELECT path FROM monitor_root").fetchone()[0] != str(root):
+            raise ValueError("Directory differs from the original baseline root")
+        baseline = self.active_hashes(root)
+        if not bound and not baseline:
+            raise ValueError("No active baseline found for this directory")
+        snapshot = scan_directory(root)
+        current = {Path(p): h for p, h in snapshot["files"].items()}
+        errors = {Path(p): msg for p, msg in snapshot["errors"].items()}
+        result = {"Unchanged": [], "Modified": {}, "Deleted": [],
+                  "Newly added": [], "Unverified": errors}
+        original_paths = {p.relative_to(root) for p in baseline}
+        current_paths = {p.relative_to(root) for p in current}
+        for relative in sorted(current_paths | original_paths):
+            path = root / relative
+            if relative not in original_paths:
+                result["Newly added"].append(path)
+            elif path in current:
+                if current[path] == baseline[path]:
+                    result["Unchanged"].append(path)
+                else:
+                    result["Modified"][path] = (baseline[path], current[path])
+            elif path in errors:
+                continue
+            elif any(parent in errors for parent in path.parents):
+                errors[path] = "Parent directory could not be scanned"
+            else:
+                reason = check_missing(root, path)
+                if reason:
+                    errors[path] = reason
+                else:
+                    result["Deleted"].append(path)
+        return result
+
+
+def check_missing(root, path):
+    """Confirm absence without following a replacement directory symlink."""
+    import stat
+
+    node = root
+    try:
+        for part in path.relative_to(root).parts:
+            node = node / part
+            if not stat.S_ISDIR(node.lstat().st_mode):
+                return f"Skipped or changed entry: {node}"
+        return "Path is now a directory"
+    except FileNotFoundError:
+        # A disappeared monitoring root invalidates the scan.
+        if not root.is_dir():
+            raise OSError(f"Monitoring root unavailable: {root}")
+        return None
+    except OSError as exc:
+        return str(exc)

@@ -15,7 +15,7 @@ def fingerprint(info):
     return (info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns, info.st_ctime_ns)
 
 
-def scan_directory(directory, hasher=sha256):
+def scan_directory(directory, hasher=sha256, *, on_file=None):
     """Collect absolute paths and hashes, retaining failures separately."""
     root = Path(directory).expanduser().resolve(strict=True)
     if not root.is_dir():
@@ -36,6 +36,8 @@ def scan_directory(directory, hasher=sha256):
             digest = hasher(path)
             if fingerprint(before) != fingerprint(path.lstat()):
                 raise OSError("File changed during scan")
+            if on_file is not None:
+                on_file(path, before, digest)
             files[item.path] = digest
         except (OSError, ValueError, HashingError) as exc:
             report(item.path, exc)

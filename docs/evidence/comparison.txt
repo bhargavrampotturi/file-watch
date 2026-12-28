@@ -1,0 +1,199 @@
+Initial scan
+$ python3 -m sqlite_fim init review/files review/sample.db
+'empty.txt'  0 bytes
+  SHA-256  e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+'old.txt'  7 bytes
+  SHA-256  0eb3e36bfb24dcd9bb1d1bece1531216b59539a8fde17ee80224af0653c92aa3
+'Documents/notes.txt'  3 bytes
+  SHA-256  ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad
+'logs/system.log'  2 bytes
+  SHA-256  565339bc4d33d72817b583024112eb7f5cdf3e5eef0252d6ec1b9c9a94e12bb3
+Approved 4 files under /workspace/scratch/4863db240209/e2e/review/files
+
+
+SQLite verification
+SQLite • reopened sample.db  |  4 joined records
+notes.txt        3 B  ba7816bf8f01…  2026-12-28T10:08:11.328459+00:00
+empty.txt        0 B  e3b0c44298fc…  2026-12-28T10:08:11.266113+00:00
+system.log       2 B  565339bc4d33…  2026-12-28T10:08:11.364603+00:00
+old.txt          7 B  0eb3e36bfb24…  2026-12-28T10:08:11.303008+00:00
+Integrity check = ok    Foreign key violations = 0
+
+Clean restart
+$ python3 -m sqlite_fim compare review/files review/sample.db
+Unchanged (4)
+  'Documents/notes.txt'
+  'empty.txt'
+  'logs/system.log'
+  'old.txt'
+Modified (0)
+Deleted (0)
+Newly added (0)
+Unverified (0)
+
+
+One byte changed
+$ python3 -m sqlite_fim compare review/files review/sample.db
+Unchanged (3)
+  'empty.txt'
+  'logs/system.log'
+  'old.txt'
+Modified (1)
+  'Documents/notes.txt'
+    Baseline  ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad
+    Current   a52d159f262b2c6ddb724a61840befc36eb30c88877a4030b65cbe86298449c9
+Deleted (0)
+Newly added (0)
+Unverified (0)
+
+
+One addition
+$ python3 -m sqlite_fim compare review/files review/sample.db
+Unchanged (3)
+  'empty.txt'
+  'logs/system.log'
+  'old.txt'
+Modified (1)
+  'Documents/notes.txt'
+    Baseline  ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad
+    Current   a52d159f262b2c6ddb724a61840befc36eb30c88877a4030b65cbe86298449c9
+Deleted (0)
+Newly added (1)
+  'new.txt'
+Unverified (0)
+
+
+Nested additions
+$ python3 -m sqlite_fim compare review/files review/sample.db
+Unchanged (3)
+  'empty.txt'
+  'logs/system.log'
+  'old.txt'
+Modified (1)
+  'Documents/notes.txt'
+    Baseline  ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad
+    Current   a52d159f262b2c6ddb724a61840befc36eb30c88877a4030b65cbe86298449c9
+Deleted (0)
+Newly added (3)
+  'Documents/Reports/q.csv'
+  'logs/archive/new.log'
+  'new.txt'
+Unverified (0)
+
+
+Two edits
+$ python3 -m sqlite_fim compare review/files review/sample.db
+Unchanged (2)
+  'empty.txt'
+  'old.txt'
+Modified (2)
+  'Documents/notes.txt'
+    Baseline  ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad
+    Current   a52d159f262b2c6ddb724a61840befc36eb30c88877a4030b65cbe86298449c9
+  'logs/system.log'
+    Baseline  565339bc4d33d72817b583024112eb7f5cdf3e5eef0252d6ec1b9c9a94e12bb3
+    Current   1440a7f63a8dd416f66e8fad0d5067962f726d9185c237d08401b54d42b56bed
+Deleted (0)
+Newly added (3)
+  'Documents/Reports/q.csv'
+  'logs/archive/new.log'
+  'new.txt'
+Unverified (0)
+
+
+Rename
+$ python3 -m sqlite_fim compare review/files review/sample.db
+Unchanged (1)
+  'empty.txt'
+Modified (2)
+  'Documents/notes.txt'
+    Baseline  ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad
+    Current   a52d159f262b2c6ddb724a61840befc36eb30c88877a4030b65cbe86298449c9
+  'logs/system.log'
+    Baseline  565339bc4d33d72817b583024112eb7f5cdf3e5eef0252d6ec1b9c9a94e12bb3
+    Current   1440a7f63a8dd416f66e8fad0d5067962f726d9185c237d08401b54d42b56bed
+Deleted (1)
+  'old.txt'
+Newly added (4)
+  'Documents/Reports/q.csv'
+  'logs/archive/new.log'
+  'new.txt'
+  'renamed.txt'
+Unverified (0)
+
+
+All four categories
+$ python3 -m sqlite_fim compare review/files review/sample.db
+Unchanged (1)
+  'empty.txt'
+Modified (2)
+  'Documents/notes.txt'
+    Baseline  ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad
+    Current   a52d159f262b2c6ddb724a61840befc36eb30c88877a4030b65cbe86298449c9
+  'logs/system.log'
+    Baseline  565339bc4d33d72817b583024112eb7f5cdf3e5eef0252d6ec1b9c9a94e12bb3
+    Current   1440a7f63a8dd416f66e8fad0d5067962f726d9185c237d08401b54d42b56bed
+Deleted (1)
+  'old.txt'
+Newly added (3)
+  'Documents/Reports/q.csv'
+  'logs/archive/new.log'
+  'new.txt'
+Unverified (0)
+
+
+Repeat scan
+$ python3 -m sqlite_fim compare review/files review/sample.db
+Unchanged (1)
+  'empty.txt'
+Modified (2)
+  'Documents/notes.txt'
+    Baseline  ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad
+    Current   a52d159f262b2c6ddb724a61840befc36eb30c88877a4030b65cbe86298449c9
+  'logs/system.log'
+    Baseline  565339bc4d33d72817b583024112eb7f5cdf3e5eef0252d6ec1b9c9a94e12bb3
+    Current   1440a7f63a8dd416f66e8fad0d5067962f726d9185c237d08401b54d42b56bed
+Deleted (1)
+  'old.txt'
+Newly added (3)
+  'Documents/Reports/q.csv'
+  'logs/archive/new.log'
+  'new.txt'
+Unverified (0)
+
+
+Read denied
+$ python3 -m sqlite_fim compare review/files review/sample.db
+Unchanged (0)
+Modified (2)
+  'Documents/notes.txt'
+    Baseline  ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad
+    Current   a52d159f262b2c6ddb724a61840befc36eb30c88877a4030b65cbe86298449c9
+  'logs/system.log'
+    Baseline  565339bc4d33d72817b583024112eb7f5cdf3e5eef0252d6ec1b9c9a94e12bb3
+    Current   1440a7f63a8dd416f66e8fad0d5067962f726d9185c237d08401b54d42b56bed
+Deleted (1)
+  'old.txt'
+Newly added (3)
+  'Documents/Reports/q.csv'
+  'logs/archive/new.log'
+  'new.txt'
+Unverified (1)
+  'empty.txt'
+    [Errno 13] Permission denied: '/workspace/scratch/4863db240209/e2e/review/files/empty.txt'
+
+
+Duplicate init
+$ python3 -m sqlite_fim init review/files review/sample.db
+usage: __main__.py [-h] {init,compare} directory database
+__main__.py: error: Reference already exists: /workspace/scratch/4863db240209/e2e/review/sample.db
+
+
+Missing directory
+$ python3 -m sqlite_fim compare review/files/missing review/sample.db
+usage: __main__.py [-h] {init,compare} directory database
+__main__.py: error: [Errno 2] No such file or directory: 'review/files/missing'
+
+
+Reference preserved
+Exact byte comparison of sample.db before and after all checks = identical

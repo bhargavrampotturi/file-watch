@@ -4,10 +4,8 @@ import tempfile
 import unittest
 from datetime import datetime, timezone
 from pathlib import Path
-if __package__:
-    from .fim_db import FIMDatabase
-else:
-    from fim_db import FIMDatabase
+
+from sqlite_fim.fim_db import FIMDatabase
 
 
 class Storage(unittest.TestCase):

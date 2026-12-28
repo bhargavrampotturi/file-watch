@@ -4,13 +4,11 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 
-if __package__:
-    from baseline import scan_directory
-    from scanner import scan
-    from .fim_db import FIMDatabase
+from baseline import scan_directory
+from scanner import scan
+from sqlite_fim.fim_db import FIMDatabase
 
 
-@unittest.skipUnless(__package__, "Run from the repository root for integration")
 class FileWatchIntegration(unittest.TestCase):
     def test_scanner_digest_and_sqlite_comparison(self):
         with TemporaryDirectory() as tmp:
