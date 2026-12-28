@@ -4,22 +4,28 @@ I built File Watch to check what changed in a folder since its last approved sca
 
 [Full demo](docs/demo.md) · [Test results and screenshots](docs/results.md) · [SQLite design](sqlite_fim/README.md) · [Tests](tests/)
 
-## Project log · December 2026
+## Daily project reviews
 
-| Date | Task | What I did |
+**December 2026**
+
+Open a task to see the question I worked on, the steps I followed and the result. The first three entries document design decisions. The practical entries include repeatable examples run on 28 December against the current implementation.
+
+**Short walkthrough** · [What I set out to detect](docs/daily/15.md) → [How I saved the reference](docs/daily/25.md) → [Proof of a one-byte edit](docs/daily/28.md)
+
+| Date | Task and walkthrough | Result |
 | --- | --- | --- |
-| 15 Dec | Project scope | Defined which changes to track and how to check a folder against a trusted reference. |
-| 16 Dec | Monitoring plan | Chose live events for immediate visibility and repeat scans to catch changes made while the watcher was offline. |
-| 17 Dec | Architecture | Mapped how the [scanner, hashing module and database](docs/demo.md#workflow) work together. |
-| 18 Dec | File operations | Tested creating, reading, editing and deleting files, including what happens when a file is missing. |
-| 19 Dec | Directory traversal | Used [os.walk and pathlib](scanner.py) to find nested files and collect names, sizes, extensions and modification times. |
-| 20 Dec | Hashing and live events | Set up the Python environment, checked how a one-byte edit changes a [digest](demo_hashing.py) and tested [Watchdog events](monitor.py). |
-| 23 Dec | Reusable modules | Connected the [scanner](scanner.py) and [SHA-256 function](hashing.py) to create a [JSON baseline](baseline.py). |
-| 24 Dec | SQLite storage | Linked each file to its hash history and approved baseline in the [database schema](sqlite_fim/schema.sql). |
-| 25 Dec | Integration | Connected scanning, hashing and storage in [one application](sqlite_fim/__main__.py). Verified that a new process could read the saved baseline. |
-| 26 Dec | Change detection | [Compared current paths and hashes](sqlite_fim/fim_db.py) with the original records. Kept unreadable files separate from deletions. |
-| 27 Dec | New files | Added files in nested folders and confirmed they stayed visible on repeated scans. |
-| 28 Dec | Modified files | Displayed both hashes for each edit. Tested one-byte changes, multiple edits and [renames](tests/test_comparison.py). |
+| 15 Dec | [Project scope](docs/daily/15.md) | Defined the changes a folder check should report. |
+| 16 Dec | [Monitoring plan](docs/daily/16.md) | Selected live events and repeat scans for different situations. |
+| 17 Dec | [System architecture](docs/daily/17.md) | Mapped the handoff from scanning to storage and comparison. |
+| 18 Dec | [File operations](docs/daily/18.md) | Created, edited and deleted a test file, then handled a missing path. |
+| 19 Dec | [Recursive scanning](docs/daily/19.md) | Found three files across three directory levels, including an empty CSV. |
+| 20 Dec | [SHA-256 and live events](docs/daily/20.md) | Observed creation, modification and deletion in a live Watchdog session. |
+| 23 Dec | [Scanning, hashing and JSON](docs/daily/23.md) | Saved three file hashes and checked the notes digest with sha256sum. |
+| 24 Dec | [SQLite storage](docs/daily/24.md) | Recorded three approved files and one later observation without replacing the baseline. |
+| 25 Dec | [End-to-end integration](docs/daily/25.md) | Reopened the database in a second process and matched all three files. |
+| 26 Dec | [Baseline comparison](docs/daily/26.md) | Produced all four change categories in one scan. |
+| 27 Dec | [New file detection](docs/daily/27.md) | Detected 0, then 1, then 3 additions. A repeat check still found 3. |
+| 28 Dec | [Modified file detection](docs/daily/28.md) | Detected two edits and classified a rename as one deletion and one addition. |
 
 ## Try it on Kali Linux
 
