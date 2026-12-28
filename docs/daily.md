@@ -4,7 +4,7 @@
 
 | Date | Task | What to show |
 | --- | --- | --- |
-| 15 Dec | Define the project | Pick a trusted folder, record its initial state and identify changes that need review. See the plan below. |
+| 15 Dec | [Project research and cybersecurity basics](day-01.md) | Explain the marks example and review the [asset and threat sheet](lab-assets.csv). |
 | 16 Dec | Study integrity risks | Explain the [lab examples](#lab-examples) and the difference between events and scheduled checks. |
 | 17 Dec | Design the application | Follow the [workflow](#workflow) from folder selection to a result. |
 | 18 Dec | Practise Python file handling | Run the [six exercises](../practice/README.md) and read the file again after deleting it. |
