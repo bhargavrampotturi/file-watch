@@ -6,11 +6,12 @@ __pycache__/
 baseline.json
 *.baseline.json
 
-# Keep local scan data and practice files out of commits
+# Keep local scan data out of commits
 *.db
 *.db-*
 *.sqlite
 *.sqlite3
-!sqlite_fim/example/fim.db
+!docs/evidence/sample.db
 FIM_Demo/
-practice/sandbox/
+sqlite_fim/run/
+/run/

@@ -1,4 +1,6 @@
-# File Watch • directory integrity checks
+# File Watch demo
+
+[Project log](../README.md) · [Expected results](results.md)
 
 Run from the repository root using Python 3.10+ on Linux. Use a local filesystem
 supporting hard links. Only the standard library is needed for these checks.
@@ -30,7 +32,25 @@ two modified, one deleted and three added. Rename a baseline file to see the
 old path deleted and the new path added. Use chmod 000 on empty.txt as a
 normal user to test Unverified. Restore it with chmod 600.
 
-## Project layout and data flow
+## Workflow
+
+```mermaid
+flowchart TD
+    A[Choose folder] --> B[Walk regular files]
+    B --> C[Hash bytes and check metadata]
+    C -->|init| D[Save metadata and approve hashes]
+    D --> E[(SQLite)]
+    E -->|Read active baseline| F[Match relative paths]
+    C -->|compare| F
+    F -->|Current only| G[Newly added]
+    F -->|Both| H{Hashes match?}
+    H -->|Yes| I[Unchanged]
+    H -->|No| J[Modified]
+    F -->|Baseline only| K{Absence confirmed?}
+    K -->|Yes| L[Deleted]
+    K -->|No| M[Unverified]
+    C -->|Read error during comparison| M
+```
 
 - scanner.py walks the directory and skips symlinks and special files.
 - hashing.py reads 64 KiB binary chunks. baseline.py checks file identity,

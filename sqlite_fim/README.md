@@ -1,24 +1,26 @@
-# File integrity monitoring with SQLite
-Bhargav • 24 December 2026
+# SQLite storage
 
-## Reproduce the run
+[Back to File Watch](../README.md)
 
-Run this storage exercise from the project root with Python 3.10+. For normal directory monitoring use the [main instructions](../README.md).
+## Reproduce the storage test
+
+Run these commands from the repository root.
 
 ```sh
 python3 -m unittest -v tests.test_fim tests.test_integration
 python3 -m sqlite_fim.demo sqlite_fim/run
 ```
 
-Choose a new output directory for each demo. The script refuses to overwrite an existing directory. It creates three files, hashes their bytes, approves each initial observation, edits config.ini from mode=normal to mode=maintenance, and rescans it. The bundled example/fim.db uses example paths under /demo/samples. Use the newly generated sqlite_fim/run/fim.db for paths on your machine.
+The demo creates three files and approves their hashes. It then edits config.ini
+and records a second observation. Choose a fresh output directory for each run.
+The generated folder contains the sample files, fim.db and queries.txt with
+the SQL statements and returned rows.
 
 | File | Latest bytes | Approved hash ID | Latest hash ID | Result |
 | --- | ---: | ---: | ---: | --- |
 | config.ini | 17 | 1 | 4 | CHANGED |
 | notes.txt | 11 | 2 | 2 | MATCH |
 | roles.csv | 25 | 3 | 3 | MATCH |
-
-See example/queries.txt for SQL and complete rows. The [archived captures](../docs/evidence/) render the captured terminal screen buffers for the demo and tests. Matching text logs are included.
 
 ## Storage and relationships
 

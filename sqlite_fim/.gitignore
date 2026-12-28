@@ -1,6 +1,0 @@
-/run/
-*.db
-*.db-*
-*.sqlite
-*.sqlite3
-!example/fim.db

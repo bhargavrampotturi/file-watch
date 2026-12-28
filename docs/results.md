@@ -42,5 +42,3 @@ These screenshots show the Linux run log in a text viewer. The database summary 
 ### Permission check
 
 ![The unreadable file appears under Unverified](evidence/denied.png)
-
-The earlier SQLite exercise has its own [storage output](evidence/evidence_run.png) and [test capture](evidence/tests.png).
