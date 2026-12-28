@@ -20,7 +20,9 @@ Open a task to see the question I worked on, the steps I followed and the result
 | 18 Dec | [File operations](docs/daily/18.md) | Created, edited and deleted a test file, then handled a missing path. |
 | 19 Dec | [Recursive scanning](docs/daily/19.md) | Found three files across three directory levels, including an empty CSV. |
 | 20 Dec | [SHA-256 and live events](docs/daily/20.md) | Observed creation, modification and deletion in a live Watchdog session. |
-| 23 Dec | [Scanning, hashing and JSON](docs/daily/23.md) | Saved three file hashes and checked the notes digest with sha256sum. |
+| 21 Dec | [File scanning module](docs/daily/21.md) | Found four files across three levels. With one folder blocked, the scanner still listed three files and reported one error. |
+| 22 Dec | [SHA-256 hashing module](docs/daily/22.md) | Verified repeat hashes, detected a one-byte edit and matched sha256sum on a large file. |
+| 23 Dec | [JSON baseline creation](docs/daily/23.md) | Used the scanner and hasher to save three path and hash pairs outside the monitored folder. |
 | 24 Dec | [SQLite storage](docs/daily/24.md) | Recorded three approved files and one later observation without replacing the baseline. |
 | 25 Dec | [End-to-end integration](docs/daily/25.md) | Reopened the database in a second process and matched all three files. |
 | 26 Dec | [Baseline comparison](docs/daily/26.md) | Produced all four change categories in one scan. |
