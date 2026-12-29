@@ -136,33 +136,44 @@ class FIMDatabase:
         baseline = self.active_hashes(root)
         if not bound and not baseline:
             raise ValueError("No active baseline found for this directory")
+        root_before = root.lstat()
         snapshot = scan_directory(root)
         current = {Path(p): h for p, h in snapshot["files"].items()}
         errors = {Path(p): msg for p, msg in snapshot["errors"].items()}
         result = {"Unchanged": [], "Modified": {}, "Deleted": [],
-                  "Newly added": [], "Unverified": errors}
-        original_paths = {p.relative_to(root) for p in baseline}
-        current_paths = {p.relative_to(root) for p in current}
-        for relative in sorted(current_paths | original_paths):
-            path = root / relative
-            if relative not in original_paths:
-                result["Newly added"].append(path)
-            elif path in current:
-                if current[path] == baseline[path]:
-                    result["Unchanged"].append(path)
-                else:
-                    result["Modified"][path] = (baseline[path], current[path])
-            elif path in errors:
-                continue
-            elif any(parent in errors for parent in path.parents):
-                errors[path] = "Parent directory could not be scanned"
+                  "Newly added": sorted(current.keys() - baseline.keys()),
+                  "Unverified": errors}
+
+        for path in sorted(baseline.keys() & current.keys()):
+            if current[path] == baseline[path]:
+                result["Unchanged"].append(path)
             else:
-                reason = check_missing(root, path)
-                if reason:
-                    errors[path] = reason
-                else:
-                    result["Deleted"].append(path)
+                result["Modified"][path] = (baseline[path], current[path])
+
+        # Only baseline-only paths need a second filesystem check.
+        candidates = baseline.keys() - current.keys()
+        result["Deleted"] = confirmed_deletions(root, candidates, errors)
+        # A different directory at the same name invalidates the whole report.
+        if not os.path.samestat(root_before, root.lstat()):
+            raise OSError(f"Monitoring root changed during comparison: {root}")
         return result
+
+
+def confirmed_deletions(root, candidates, errors):
+    """Return confirmed missing paths and add uncertain paths to the error map."""
+    deleted = []
+    for path in sorted(candidates):
+        if path in errors:
+            continue
+        if any(parent in errors for parent in path.parents):
+            errors[path] = "Parent directory could not be scanned"
+            continue
+        reason = check_missing(root, path)
+        if reason is None:
+            deleted.append(path)
+        else:
+            errors[path] = reason
+    return deleted
 
 
 def check_missing(root, path):

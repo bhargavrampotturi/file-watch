@@ -8,7 +8,7 @@ I built File Watch to check what changed in a folder since its last approved sca
 
 **December 2026**
 
-Open a task to see the question I worked on, the steps I followed and the result. The first three entries document design decisions. The practical entries include repeatable examples run on 28 December against the current implementation.
+Open a task to see the question I worked on, the steps I followed and the result. The first three entries document design decisions. The practical entries include repeatable examples and captured results.
 
 **Short walkthrough** · [What I set out to detect](docs/daily/15.md) → [How I saved the reference](docs/daily/25.md) → [Proof of a one-byte edit](docs/daily/28.md)
 
@@ -28,6 +28,9 @@ Open a task to see the question I worked on, the steps I followed and the result
 | 26 Dec | [Baseline comparison](docs/daily/26.md) | Produced all four change categories in one scan. |
 | 27 Dec | [New file detection](docs/daily/27.md) | Detected 0, then 1, then 3 additions. A repeat check still found 3. |
 | 28 Dec | [Modified file detection](docs/daily/28.md) | Detected two edits and classified a rename as one deletion and one addition. |
+| 29 Dec | [Deleted file detection](docs/daily/29.md) | Detected two nested deletions and reported zero deletions when access to a folder was denied. |
+
+Run the [six deletion checks](docs/demo_deletions.py) from this branch as a regular Linux user with `python3 docs/demo_deletions.py`. The demo uses a temporary folder and its own database.
 
 ## Try it on Kali Linux
 
