@@ -1,0 +1,12 @@
+Unchanged (0)
+Modified (1)
+  'docs/notes.txt'
+    Baseline  ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad
+    Current   a52d159f262b2c6ddb724a61840befc36eb30c88877a4030b65cbe86298449c9
+Deleted (2)
+  'draft.txt'
+  'status.log'
+Newly added (2)
+  'docs/final.txt'
+  'docs/new.txt'
+Unverified (0)

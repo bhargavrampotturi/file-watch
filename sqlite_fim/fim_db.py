@@ -123,32 +123,62 @@ class FIMDatabase:
         return {Path(name): digest for name, digest in rows
                 if root in Path(name).parents}
 
+    def insert_event(self, timestamp, path, kind, previous, status, detail,
+                     baseline_hash=None, current_hash=None):
+        """Commit before displaying the ID. No approvals or observations change."""
+        with self.db:
+            cursor = self.db.execute("""
+                INSERT INTO event_log(timestamp, file_path, event_type, previous_path,
+                                      detection_status, detail, baseline_sha256, current_sha256)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+            """, (utc(timestamp), str(path), kind, str(previous) if previous else None,
+                  status, detail, baseline_hash, current_hash))
+            return cursor.lastrowid
+
+    def event(self, event_id):
+        return self.db.execute("SELECT * FROM event_log WHERE event_id=?", (event_id,)).fetchone()
+
+    def events(self, limit=50):
+        """Stream the most recent N records in insertion order."""
+        if limit < 1:
+            raise ValueError("Limit must be positive")
+        return self.db.execute("""
+            SELECT * FROM (SELECT * FROM event_log ORDER BY event_id DESC LIMIT ?)
+            ORDER BY event_id
+        """, (limit,))
+
+    def reference(self, root):
+        """Validate the monitored root for either live or full comparisons."""
+        bound = self.db.execute(
+            "SELECT 1 FROM sqlite_master WHERE type='table' AND name='monitor_root'"
+        ).fetchone()
+        if bound and [r[0] for r in self.db.execute("SELECT path FROM monitor_root")] != [str(root)]:
+            raise ValueError("Directory differs from the original baseline root")
+        baseline = self.active_hashes(root)
+        if not bound and not baseline:
+            raise ValueError("No active baseline found for this directory")
+        return baseline
+
     def compare(self, directory):
         """Read a fresh snapshot without recording or approving observations."""
         from baseline import scan_directory
 
         root = Path(directory).expanduser().resolve(strict=True)
-        bound = self.db.execute(
-            "SELECT 1 FROM sqlite_master WHERE type='table' AND name='monitor_root'"
-        ).fetchone()
-        if bound and self.db.execute("SELECT path FROM monitor_root").fetchone()[0] != str(root):
-            raise ValueError("Directory differs from the original baseline root")
-        baseline = self.active_hashes(root)
-        if not bound and not baseline:
-            raise ValueError("No active baseline found for this directory")
+        baseline = self.reference(root)
         root_before = root.lstat()
         snapshot = scan_directory(root)
         current = {Path(p): h for p, h in snapshot["files"].items()}
         errors = {Path(p): msg for p, msg in snapshot["errors"].items()}
         result = {"Unchanged": [], "Modified": {}, "Deleted": [],
-                  "Newly added": sorted(current.keys() - baseline.keys()),
+                  "Newly added": [],
                   "Unverified": errors}
 
-        for path in sorted(baseline.keys() & current.keys()):
-            if current[path] == baseline[path]:
-                result["Unchanged"].append(path)
+        for path in sorted(current):
+            category = classify(baseline.get(path), current[path])
+            if category == "Modified":
+                result[category][path] = (baseline[path], current[path])
             else:
-                result["Modified"][path] = (baseline[path], current[path])
+                result[category].append(path)
 
         # Only baseline-only paths need a second filesystem check.
         candidates = baseline.keys() - current.keys()
@@ -157,6 +187,13 @@ class FIMDatabase:
         if not os.path.samestat(root_before, root.lstat()):
             raise OSError(f"Monitoring root changed during comparison: {root}")
         return result
+
+
+def classify(approved, current):
+    """Use the same path and digest rules in compare and watch."""
+    if approved is None:
+        return "Newly added"
+    return "Unchanged" if approved == current else "Modified"
 
 
 def confirmed_deletions(root, candidates, errors):

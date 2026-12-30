@@ -1,6 +1,6 @@
 # File Watch
 
-I built File Watch to check what changed in a folder since its last approved scan. It saves SHA-256 hashes in SQLite and compares them with the current files. A separate Watchdog command prints live events.
+I built File Watch to check what changed in a folder since its last approved scan. It saves SHA-256 hashes in SQLite and compares them with the current files. The integrated Watchdog monitor checks live changes against the same reference and saves the results in SQLite.
 
 [Full demo](docs/demo.md) · [Test results and screenshots](docs/results.md) · [SQLite design](sqlite_fim/README.md) · [Tests](tests/)
 
@@ -29,6 +29,7 @@ Open a task to see the question I worked on, the steps I followed and the result
 | 27 Dec | [New file detection](docs/daily/27.md) | Detected 0, then 1, then 3 additions. A repeat check still found 3. |
 | 28 Dec | [Modified file detection](docs/daily/28.md) | Detected two edits and classified a rename as one deletion and one addition. |
 | 29 Dec | [Deleted file detection](docs/daily/29.md) | Detected two nested deletions and reported zero deletions when access to a folder was denied. |
+| 30 Dec | [Real-time monitoring and event logging](docs/daily/30.md) | Recorded four file actions and retrieved all four after restarting the monitor. |
 
 Run the [six deletion checks](docs/demo_deletions.py) from this branch as a regular Linux user with `python3 docs/demo_deletions.py`. The demo uses a temporary folder and its own database.
 
@@ -37,7 +38,7 @@ Run the [six deletion checks](docs/demo_deletions.py) from this branch as a regu
 Use Python 3.10 or newer and a regular user account. Run these commands in the same terminal. If you already have the project, start in your existing checkout.
 
 ```bash
-git clone https://github.com/bhargavrampotturi/file-watch.git
+git clone --branch dec-30-watchdog-event-logging https://github.com/bhargavrampotturi/file-watch.git
 cd file-watch
 ```
 
@@ -71,7 +72,7 @@ Look for `docs/notes.txt` under **Modified** with both hashes, `today.txt` under
 | Deleted | A previously recorded path is confirmed missing |
 | Unverified | A read failed or the scanner could not confirm what happened |
 
-A rename shows up as a deletion and an addition. A timestamp change alone leaves the content hash unchanged. A change tells you what to investigate. It cannot identify who made it.
+A full comparison reports a rename as a deletion and an addition. Live monitoring can pair both paths in one move event. A timestamp change alone leaves the content hash unchanged. A change tells you what to investigate. It cannot identify who made it.
 
 ### Check your own folder
 
@@ -93,7 +94,14 @@ python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
 python -m unittest -v
-python monitor.py --demo
+python -m sqlite_fim watch "$demo/files" "$demo/reference.db"
 ```
 
-To watch your own folder, run `python monitor.py --watch "$HOME/FIM_Demo"`. Edit a file in another terminal and press Ctrl+C to stop watching. This prints events. Run `compare` to verify contents.
+Use the temporary folder from the first example. Press Ctrl+C to stop the monitor. The event history stays in the database.
+
+```bash
+python -m sqlite_fim events "$demo/reference.db" --limit 20
+python -m sqlite_fim compare "$demo/files" "$demo/reference.db"
+```
+
+See the [two-terminal walkthrough, workflow and screenshots](docs/daily/30.md). The earlier `monitor.py --demo` remains available for the original Watchdog exercise.
