@@ -2,7 +2,7 @@
 
 I built File Watch to check what changed in a folder since its last approved scan. It saves SHA-256 hashes in SQLite and compares them with the current files. The integrated Watchdog monitor checks live changes against the same reference and saves the results in SQLite.
 
-[Full demo](docs/demo.md) · [Test results and screenshots](docs/results.md) · [SQLite design](sqlite_fim/README.md) · [Tests](tests/)
+[Integrated demo](docs/daily/31.md) · [Earlier exercises](docs/demo.md) · [Latest test results](docs/evidence/menu-tests.txt) · [SQLite design](sqlite_fim/README.md) · [Tests](tests/)
 
 ## Start the integrated application
 
@@ -19,7 +19,7 @@ python main.py
 
 SQLite initialises automatically. Choose **2** to select a folder, **3** to approve its contents once and **4** to watch. Press **Ctrl+C** during monitoring to return to the menu. Choose **5** to compare, **6** for event history or **7** to exit. Option **1** checks database setup again.
 
-The default database is `run/fim.db` relative to the working directory. Keep it outside the monitored folder. Each database holds one approved root. Use `python main.py --db run/second.db` for a fresh baseline. Reopen the same database to restore the approved path and history. Monitoring resumes only when you choose **4**.
+The default database is `run/fim.db` relative to the working directory. Keep it outside the monitored folder. Each database holds one approved root. Use `python main.py --db run/second.db` for a fresh baseline. Reopen the same database to restore the approved path and history. Monitoring resumes only when you choose **4**. If the database was moved inside the watched folder, close File Watch and move the database back outside before restarting. If the original folder became a symlink, restore the original directory before resuming.
 
 [Two-terminal demo, screenshots, SQLite sample and review questions](docs/daily/31.md)
 

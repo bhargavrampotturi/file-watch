@@ -48,14 +48,17 @@ test_database_failure (tests.test_menu.MenuTests.test_database_failure) ... ok
 test_dependency_missing (tests.test_menu.MenuTests.test_dependency_missing) ... ok
 test_observer_failure (tests.test_menu.MenuTests.test_observer_failure) ... ok
 test_partial_approval_rolled_back (tests.test_menu.MenuTests.test_partial_approval_rolled_back) ... ok
+test_relocated_database_cannot_monitor_itself (tests.test_menu.MenuTests.test_relocated_database_cannot_monitor_itself) ... ok
 test_reopen_empty_reference_and_refuse_replacement (tests.test_menu.MenuTests.test_reopen_empty_reference_and_refuse_replacement) ... ok
+test_replaced_directory_cannot_redirect_monitor (tests.test_menu.MenuTests.test_replaced_directory_cannot_redirect_monitor) ... ok
 test_termination_reopen_and_resume (tests.test_menu.MenuTests.test_termination_reopen_and_resume) ... ok
+test_wrong_selection_keeps_approved_directory (tests.test_menu.MenuTests.test_wrong_selection_keeps_approved_directory) ... ok
 test_content (tests.test_project.ProjectTests.test_content) ... ok
-test_events (tests.test_project.ProjectTests.test_events) ... CREATED /tmp/tmpf64pqxzq/sample.txt
+test_events (tests.test_project.ProjectTests.test_events) ... CREATED /tmp/tmpftedft34/sample.txt
 Empty file e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
-MODIFIED /tmp/tmpf64pqxzq/sample.txt
+MODIFIED /tmp/tmpftedft34/sample.txt
 After writing abc ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad
-DELETED /tmp/tmpf64pqxzq/sample.txt
+DELETED /tmp/tmpftedft34/sample.txt
 ok
 test_empty_directory (tests.test_scanner.ScannerTests.test_empty_directory) ... ok
 test_file_permission_error (tests.test_scanner.ScannerTests.test_file_permission_error) ... ok
@@ -76,7 +79,7 @@ test_sqlite_error_is_visible (tests.test_watch.LiveTests.test_sqlite_error_is_vi
 test_symlink_parent_and_outside_file (tests.test_watch.LiveTests.test_symlink_parent_and_outside_file) ... ok
 
 ----------------------------------------------------------------------
-Ran 71 tests in 4.922s
+Ran 74 tests in 6.815s
 
 OK
 PASS • distinct hashes and all three file events

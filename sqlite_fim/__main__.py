@@ -5,7 +5,7 @@ import sqlite3
 import sys
 
 from tempfile import TemporaryDirectory
-from .application import create_reference
+from .application import create_reference, validate_location
 from .display import print_event, report
 from .fim_db import FIMDatabase
 
@@ -46,8 +46,7 @@ def main():
         root = args.directory.expanduser().resolve(strict=True)
         if not root.is_dir():
             raise NotADirectoryError(str(root))
-        if root == database or root in database.parents:
-            raise ValueError("Keep the database outside the monitored directory")
+        validate_location(root, database)
         if args.action == "init":
             initialize(database, root)
             return 0

@@ -233,10 +233,10 @@ def check_missing(root, path):
             if not stat.S_ISDIR(node.lstat().st_mode):
                 return f"Skipped or changed entry: {node}"
         return "Path is now a directory"
-    except FileNotFoundError:
+    except FileNotFoundError as exc:
         # A disappeared monitoring root invalidates the scan.
         if not root.is_dir():
-            raise OSError(f"Monitoring root unavailable: {root}")
+            raise OSError(f"Monitoring root unavailable: {root}") from exc
         return None
     except OSError as exc:
         return str(exc)

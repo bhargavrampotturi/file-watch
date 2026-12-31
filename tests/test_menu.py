@@ -110,3 +110,29 @@ class MenuTests(unittest.TestCase):
         output = self.menu(6, 5, 7)
         for text in ("#1 ", "#2 ", "Modified (1)"):
             self.assertIn(text, output)
+
+    def test_relocated_database_cannot_monitor_itself(self):
+        self.menu(2, self.root, 3, 7)
+        self.db = self.db.rename(self.root / "moved.db")
+        output = self.menu(4, 5, 6, 7)
+        self.assertIn("Keep the database outside", output)
+        self.assertNotIn("Watching ", output)
+        self.assertIn("No events recorded", output)
+
+    def test_wrong_selection_keeps_approved_directory(self):
+        self.menu(2, self.root, 3, 7)
+        other = self.base / "other"
+        other.mkdir()
+        output = self.menu(2, other, 5, 7)
+        self.assertIn("Baseline belongs to", output)
+        self.assertNotIn("Scanned ", output)
+        self.assertIn("Unchanged (0)", output)
+
+    @unittest.skipUnless(sys.platform.startswith("linux"), "Linux symlinks")
+    def test_replaced_directory_cannot_redirect_monitor(self):
+        self.menu(2, self.root, 3, 7)
+        original = self.root.rename(self.base / "previous")
+        self.root.symlink_to(original, target_is_directory=True)
+        output = self.menu(4, 7)
+        self.assertIn("different location", output)
+        self.assertNotIn("Watching ", output)

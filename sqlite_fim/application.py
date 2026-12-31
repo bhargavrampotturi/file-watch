@@ -14,19 +14,40 @@ def prepare(database):
         # Opening the store runs the idempotent schema, including event_log.
         for table in ("monitored_files", "file_hashes", "baseline_records", "event_log"):
             store.db.execute(f"SELECT 1 FROM {table} LIMIT 0")
-        if store.db.execute("SELECT 1 FROM sqlite_master WHERE type='table' "
-                            "AND name='monitor_root'").fetchone():
-            row = store.db.execute("SELECT path FROM monitor_root").fetchone()
-            if row:
-                return Path(row[0])
+        root = bound_root(store)
+        if root is not None:
+            validate_location(root, database)
+        return root
+
+
+def bound_root(store):
+    """An empty approved directory still has a binding."""
+    if store.db.execute("SELECT 1 FROM sqlite_master WHERE type='table' "
+                        "AND name='monitor_root'").fetchone():
+        rows = store.db.execute("SELECT path FROM monitor_root").fetchmany(2)
+        if len(rows) != 1 or not isinstance(rows[0][0], str) or not Path(rows[0][0]).is_absolute():
+            raise ValueError("Invalid baseline root. Check the reference database.")
+        return Path(rows[0][0])
+
+
+def validate_location(root, database):
+    """Recheck restored paths too, before the app can monitor its own writes."""
+    if root.resolve() != root:
+        raise ValueError("The original directory now resolves to a different location.")
+    destination = database.resolve()
+    if root == destination or root in destination.parents:
+        raise ValueError("Keep the database outside the monitored directory")
 
 
 def select_directory(name, database):
     if not name.strip():
         raise ValueError("Enter a directory path")
     root = Path(name).expanduser().resolve(strict=True)
-    if root == database or root in database.parents:
-        raise ValueError("Keep the database outside the monitored directory")
+    validate_location(root, database)
+    with FIMDatabase(database, readonly=True) as store:
+        approved = bound_root(store)
+        if approved is not None and approved != root:
+            raise ValueError(f"Baseline belongs to {approved}. Use a fresh --db for another folder.")
     errors = []
     count = sum(1 for _ in scan(root, lambda path, exc: errors.append((path, str(exc)))))
     if errors:

@@ -6,7 +6,8 @@ import select
 import sys
 import sqlite3
 
-from sqlite_fim.application import create_reference, history, prepare, select_directory
+from sqlite_fim.application import (create_reference, history, prepare,
+                                    select_directory, validate_location)
 from sqlite_fim.display import print_event, report
 from sqlite_fim.fim_db import FIMDatabase
 
@@ -59,6 +60,7 @@ def run(database):
             elif choice in ("3", "4", "5"):
                 if root is None:
                     raise ValueError("Select a directory with option 2 first.")
+                validate_location(root, database)
                 if not root.is_dir():
                     raise OSError(f"Directory unavailable: {root}")
                 if choice == "3":
