@@ -15,3 +15,4 @@ baseline.json
 FIM_Demo/
 sqlite_fim/run/
 /run/
+!docs/evidence/menu-demo.db

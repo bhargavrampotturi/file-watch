@@ -1,0 +1,65 @@
+file-watch $ python3 docs/demo_deletions.py
+01  Create the SQLite baseline
+Approved 4 files under /tmp/tmpvgczoy71/files
+
+02  Compare without changes
+Unchanged (4)
+  'docs/notes.txt'
+  'docs/reports/q4.csv'
+  'logs/app.log'
+  'status.txt'
+Modified (0)
+Deleted (0)
+Newly added (0)
+Unverified (0)
+
+03  Remove q4.csv
+Unchanged (3)
+  'docs/notes.txt'
+  'logs/app.log'
+  'status.txt'
+Modified (0)
+Deleted (1)
+  'docs/reports/q4.csv'
+Newly added (0)
+Unverified (0)
+
+04  Also remove app.log
+Unchanged (2)
+  'docs/notes.txt'
+  'status.txt'
+Modified (0)
+Deleted (2)
+  'docs/reports/q4.csv'
+  'logs/app.log'
+Newly added (0)
+Unverified (0)
+
+05  Restore both files and rename status.txt
+Unchanged (3)
+  'docs/notes.txt'
+  'docs/reports/q4.csv'
+  'logs/app.log'
+Modified (0)
+Deleted (1)
+  'status.txt'
+Newly added (1)
+  'ready.txt'
+Unverified (0)
+
+06  Restore status.txt and deny access to docs/
+Unchanged (2)
+  'logs/app.log'
+  'status.txt'
+Modified (0)
+Deleted (0)
+Newly added (0)
+Unverified (3)
+  'docs'
+    [Errno 13] Permission denied: '/tmp/tmpvgczoy71/files/docs'
+  'docs/notes.txt'
+    Parent directory could not be scanned
+  'docs/reports/q4.csv'
+    Parent directory could not be scanned
+
+PASS  All six checks passed. Database unchanged byte for byte.

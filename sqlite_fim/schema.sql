@@ -40,6 +40,20 @@ BEGIN
     SELECT RAISE(ABORT,'Only retirement is allowed');
 END;
 
+-- One entry per logical file change. New and vanished paths may lack a file_id.
+CREATE TABLE IF NOT EXISTS event_log (
+    event_id INTEGER PRIMARY KEY,
+    timestamp TEXT NOT NULL CHECK(julianday(timestamp) IS NOT NULL),
+    file_path TEXT NOT NULL,
+    event_type TEXT NOT NULL CHECK(event_type IN ('Created','Modified','Deleted','Moved')),
+    previous_path TEXT,
+    detection_status TEXT NOT NULL CHECK(detection_status IN ('Detected','Processed','Failed')),
+    detail TEXT NOT NULL,
+    baseline_sha256 TEXT,
+    current_sha256 TEXT,
+    CHECK ((event_type = 'Moved') = (previous_path IS NOT NULL))
+);
+
 CREATE VIEW IF NOT EXISTS integrity_report AS
 SELECT f.*, h.hash_id,h.sha256,h.calculated_at,
        b.baseline_id,b.original_sha256,b.created_at,

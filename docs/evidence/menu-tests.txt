@@ -1,0 +1,85 @@
+test_changed_during_read (tests.test_baseline.BaselineTests.test_changed_during_read) ... ok
+test_empty_directory (tests.test_baseline.BaselineTests.test_empty_directory) ... ok
+test_exact_json_mapping (tests.test_baseline.BaselineTests.test_exact_json_mapping) ... ok
+test_hash_failure (tests.test_baseline.BaselineTests.test_hash_failure) ... ok
+test_missing_directory (tests.test_baseline.BaselineTests.test_missing_directory) ... ok
+test_output_protection (tests.test_baseline.BaselineTests.test_output_protection) ... ok
+test_permission_denied (tests.test_baseline.BaselineTests.test_permission_denied) ... ok
+test_saved_reference_for_later_comparison (tests.test_baseline.BaselineTests.test_saved_reference_for_later_comparison) ... ok
+test_failed_init_leaves_no_reference (tests.test_comparison.Comparison.test_failed_init_leaves_no_reference) ... ok
+test_inaccessible_file (tests.test_comparison.Comparison.test_inaccessible_file) ... ok
+test_invalid_root (tests.test_comparison.Comparison.test_invalid_root) ... ok
+test_link_replacement (tests.test_comparison.Comparison.test_link_replacement) ... ok
+test_nested_additions_and_multiple_edits (tests.test_comparison.Comparison.test_nested_additions_and_multiple_edits) ... ok
+test_refuse_overwrite (tests.test_comparison.Comparison.test_refuse_overwrite) ... ok
+test_rename (tests.test_comparison.Comparison.test_rename) ... ok
+test_scope_and_approval (tests.test_comparison.Comparison.test_scope_and_approval) ... ok
+test_sequence (tests.test_comparison.Comparison.test_sequence) ... ok
+test_unreadable_subtree_and_genuine_deletion (tests.test_comparison.Comparison.test_unreadable_subtree_and_genuine_deletion) ... ok
+test_wrong_existing_root (tests.test_comparison.Comparison.test_wrong_existing_root) ... ok
+test_clean_then_one_then_multiple_and_restore (tests.test_deleted_files.DeletedFiles.test_clean_then_one_then_multiple_and_restore) ... ok
+test_parent_replaced_with_link (tests.test_deleted_files.DeletedFiles.test_parent_replaced_with_link) ... ok
+test_real_permission_denial_and_recovery (tests.test_deleted_files.DeletedFiles.test_real_permission_denial_and_recovery) ... ok
+test_reappearing_file_is_not_deleted (tests.test_deleted_files.DeletedFiles.test_reappearing_file_is_not_deleted) ... ok
+test_removed_directory_and_rename (tests.test_deleted_files.DeletedFiles.test_removed_directory_and_rename) ... ok
+test_root_replaced_during_walk_aborts_report (tests.test_deleted_files.DeletedFiles.test_root_replaced_during_walk_aborts_report) ... ok
+test_changed_content_and_explicit_reapproval (tests.test_fim.Storage.test_changed_content_and_explicit_reapproval) ... ok
+test_duplicate_active_baseline (tests.test_fim.Storage.test_duplicate_active_baseline) ... ok
+test_duplicate_path (tests.test_fim.Storage.test_duplicate_path) ... ok
+test_invalid_digest_rolls_back_update (tests.test_fim.Storage.test_invalid_digest_rolls_back_update) ... ok
+test_invalid_size_and_timestamp (tests.test_fim.Storage.test_invalid_size_and_timestamp) ... ok
+test_missing_file (tests.test_fim.Storage.test_missing_file) ... ok
+test_orphan_hash_and_mismatched_baseline (tests.test_fim.Storage.test_orphan_hash_and_mismatched_baseline) ... ok
+test_precomputed_hash_and_no_baseline (tests.test_fim.Storage.test_precomputed_hash_and_no_baseline) ... ok
+test_reopen_and_retrieve_multiple_files (tests.test_fim.Storage.test_reopen_and_retrieve_multiple_files) ... ok
+test_stale_approval_and_baseline_edit (tests.test_fim.Storage.test_stale_approval_and_baseline_edit) ... ok
+test_empty (tests.test_hashing.FileHashTests.test_empty) ... ok
+test_failed_read_after_partial_data (tests.test_hashing.FileHashTests.test_failed_read_after_partial_data) ... ok
+test_invalid_paths (tests.test_hashing.FileHashTests.test_invalid_paths) ... ok
+test_large_binary_with_partial_last_chunk (tests.test_hashing.FileHashTests.test_large_binary_with_partial_last_chunk) ... ok
+test_missing (tests.test_hashing.FileHashTests.test_missing) ... ok
+test_one_bit_edit (tests.test_hashing.FileHashTests.test_one_bit_edit) ... ok
+test_permission_denied (tests.test_hashing.FileHashTests.test_permission_denied) ... ok
+test_text_and_repeat_scan (tests.test_hashing.FileHashTests.test_text_and_repeat_scan) ... ok
+test_unexpected_failure_preserves_cause (tests.test_hashing.FileHashTests.test_unexpected_failure_preserves_cause) ... ok
+test_scanner_digest_and_sqlite_comparison (tests.test_integration.FileWatchIntegration.test_scanner_digest_and_sqlite_comparison) ... ok
+test_bad_input_recovers (tests.test_menu.MenuTests.test_bad_input_recovers) ... ok
+test_database_failure (tests.test_menu.MenuTests.test_database_failure) ... ok
+test_dependency_missing (tests.test_menu.MenuTests.test_dependency_missing) ... ok
+test_observer_failure (tests.test_menu.MenuTests.test_observer_failure) ... ok
+test_partial_approval_rolled_back (tests.test_menu.MenuTests.test_partial_approval_rolled_back) ... ok
+test_relocated_database_cannot_monitor_itself (tests.test_menu.MenuTests.test_relocated_database_cannot_monitor_itself) ... ok
+test_reopen_empty_reference_and_refuse_replacement (tests.test_menu.MenuTests.test_reopen_empty_reference_and_refuse_replacement) ... ok
+test_replaced_directory_cannot_redirect_monitor (tests.test_menu.MenuTests.test_replaced_directory_cannot_redirect_monitor) ... ok
+test_termination_reopen_and_resume (tests.test_menu.MenuTests.test_termination_reopen_and_resume) ... ok
+test_wrong_selection_keeps_approved_directory (tests.test_menu.MenuTests.test_wrong_selection_keeps_approved_directory) ... ok
+test_content (tests.test_project.ProjectTests.test_content) ... ok
+test_events (tests.test_project.ProjectTests.test_events) ... CREATED /tmp/tmpftedft34/sample.txt
+Empty file e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+MODIFIED /tmp/tmpftedft34/sample.txt
+After writing abc ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad
+DELETED /tmp/tmpftedft34/sample.txt
+ok
+test_empty_directory (tests.test_scanner.ScannerTests.test_empty_directory) ... ok
+test_file_permission_error (tests.test_scanner.ScannerTests.test_file_permission_error) ... ok
+test_invalid_roots (tests.test_scanner.ScannerTests.test_invalid_roots) ... ok
+test_links_and_fifo (tests.test_scanner.ScannerTests.test_links_and_fifo) ... ok
+test_locked_directory (tests.test_scanner.ScannerTests.test_locked_directory) ... ok
+test_nested_metadata (tests.test_scanner.ScannerTests.test_nested_metadata) ... ok
+test_bursts_do_not_merge_different_paths_or_lifetimes (tests.test_watch.LiveTests.test_bursts_do_not_merge_different_paths_or_lifetimes) ... ok
+test_failed_read_never_becomes_deletion (tests.test_watch.LiveTests.test_failed_read_never_becomes_deletion) ... ok
+test_file_changes_during_hashing (tests.test_watch.LiveTests.test_file_changes_during_hashing) ... ok
+test_invalid_move_rolls_back (tests.test_watch.LiveTests.test_invalid_move_rolls_back) ... ok
+test_live_permission_failure_and_recovery_then_root_loss (tests.test_watch.LiveTests.test_live_permission_failure_and_recovery_then_root_loss) ... ok
+test_metadata_change_and_return_to_approved_content (tests.test_watch.LiveTests.test_metadata_change_and_return_to_approved_content) ... ok
+test_migrate_older_database_and_reject_wrong_folder (tests.test_watch.LiveTests.test_migrate_older_database_and_reject_wrong_folder) ... ok
+test_new_subdirectory_and_rapid_rename (tests.test_watch.LiveTests.test_new_subdirectory_and_rapid_rename) ... ok
+test_recursive_watch_restart_history_and_comparison (tests.test_watch.LiveTests.test_recursive_watch_restart_history_and_comparison) ... ok
+test_sqlite_error_is_visible (tests.test_watch.LiveTests.test_sqlite_error_is_visible) ... ok
+test_symlink_parent_and_outside_file (tests.test_watch.LiveTests.test_symlink_parent_and_outside_file) ... ok
+
+----------------------------------------------------------------------
+Ran 74 tests in 6.815s
+
+OK
+PASS • distinct hashes and all three file events

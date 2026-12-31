@@ -31,6 +31,14 @@ SQLite keeps a local monitor's records in one file and needs no database server.
 | monitored_files | file_id primary key, unique file_path | Current name, resolved absolute path, bytes, final suffix including dot (empty if none), and modification time |
 | file_hashes | hash_id primary key, many observations per file_id | 64 lowercase hexadecimal SHA-256 characters and calculation time. Identical readings are valid scan history. |
 | baseline_records | baseline_id primary key, many versions per file_id | Creation time, active or retired status, source hash_id and original digest. A composite foreign key verifies all three values against the same observation. |
+| event_log | event_id primary key, independent of file_id | UTC receipt time, absolute path, action, previous path for moves, status, detail and optional approved/current digests. New paths need no approval. |
+
+[Watchdog walkthrough](../docs/daily/30.md) · [Schema](schema.sql)
+
+```sql
+SELECT event_id, timestamp, file_path, event_type, previous_path, detection_status, detail
+FROM event_log ORDER BY event_id DESC LIMIT 20;
+```
 
 A partial unique index permits one active baseline per file. A trigger restricts baseline updates to retirement. All module timestamps are timezone-aware UTC ISO strings. The module enables foreign keys on each connection. External writers must also enable PRAGMA foreign_keys=ON. See schema.sql for all constraints.
 

@@ -1,1 +1,2 @@
+# Python 3.10+ | Only live monitoring requires an external package.
 watchdog==7.1.1
