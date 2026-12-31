@@ -4,6 +4,25 @@ I built File Watch to check what changed in a folder since its last approved sca
 
 [Full demo](docs/demo.md) · [Test results and screenshots](docs/results.md) · [SQLite design](sqlite_fim/README.md) · [Tests](tests/)
 
+## Start the integrated application
+
+On Kali Linux, use Python 3.10+ as a regular user. Clone into a separate folder to keep any earlier checkout intact.
+
+```bash
+git clone -b dec-31-integrated-fim https://github.com/bhargavrampotturi/file-watch.git file-watch-31
+cd file-watch-31
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python main.py
+```
+
+SQLite initialises automatically. Choose **2** to select a folder, **3** to approve its contents once and **4** to watch. Press **Ctrl+C** during monitoring to return to the menu. Choose **5** to compare, **6** for event history or **7** to exit. Option **1** checks database setup again.
+
+The default database is `run/fim.db` relative to the working directory. Keep it outside the monitored folder. Each database holds one approved root. Use `python main.py --db run/second.db` for a fresh baseline. Reopen the same database to restore the approved path and history. Monitoring resumes only when you choose **4**.
+
+[Two-terminal demo, screenshots, SQLite sample and review questions](docs/daily/31.md)
+
 ## Daily project reviews
 
 **December 2026**
@@ -30,15 +49,16 @@ Open a task to see the question I worked on, the steps I followed and the result
 | 28 Dec | [Modified file detection](docs/daily/28.md) | Detected two edits and classified a rename as one deletion and one addition. |
 | 29 Dec | [Deleted file detection](docs/daily/29.md) | Detected two nested deletions and reported zero deletions when access to a folder was denied. |
 | 30 Dec | [Real-time monitoring and event logging](docs/daily/30.md) | Recorded four file actions and retrieved all four after restarting the monitor. |
+| 31 Dec | [Single application](docs/daily/31.md) | Verified four live changes and a fifth event after restart. |
 
 Run the [six deletion checks](docs/demo_deletions.py) from this branch as a regular Linux user with `python3 docs/demo_deletions.py`. The demo uses a temporary folder and its own database.
 
-## Try it on Kali Linux
+## Optional command-line workflow on Kali Linux
 
 Use Python 3.10 or newer and a regular user account. Run these commands in the same terminal. If you already have the project, start in your existing checkout.
 
 ```bash
-git clone --branch dec-30-watchdog-event-logging https://github.com/bhargavrampotturi/file-watch.git
+git clone --branch dec-31-integrated-fim https://github.com/bhargavrampotturi/file-watch.git
 cd file-watch
 ```
 

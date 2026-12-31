@@ -43,8 +43,14 @@ class FIMDatabase:
     def __exit__(self, *exc):
         self.db.close()
 
+    def _transaction(self, nested):
+        from contextlib import nullcontext
+        if nested and not self.db.in_transaction:
+            raise RuntimeError("Expected an open transaction")
+        return nullcontext() if nested else self.db
+
     def record(self, path, size, modified_at, sha256, calculated_at=None, *,
-               insert_only=False):
+               insert_only=False, in_transaction=False):
         """Atomically store metadata and an observation. Return (file_id, hash_id)."""
         name = key(path)
         p = Path(name)
@@ -59,7 +65,7 @@ class FIMDatabase:
             sql += """ ON CONFLICT(file_path) DO UPDATE SET
                        file_size=excluded.file_size, modified_at=excluded.modified_at"""
         # Connection context rolls back both statements on any failure.
-        with self.db:
+        with self._transaction(in_transaction):
             self.db.execute(sql, (p.name, name, size, p.suffix, utc(modified_at)))
             fid = self.db.execute("SELECT file_id FROM monitored_files WHERE file_path=?",
                                   (name,)).fetchone()[0]
@@ -82,10 +88,11 @@ class FIMDatabase:
         return self.record(p, s.st_size, datetime.fromtimestamp(s.st_mtime, timezone.utc),
                            digest.hexdigest(), insert_only=insert_only)
 
-    def approve(self, file_id, hash_id, *, replace=False):
+    def approve(self, file_id, hash_id, *, replace=False, in_transaction=False):
         """Approve only the specified latest observation. Replacement is explicit."""
-        with self.db:
-            self.db.execute("BEGIN IMMEDIATE")
+        with self._transaction(in_transaction):
+            if not in_transaction:
+                self.db.execute("BEGIN IMMEDIATE")
             row = self.db.execute("""SELECT hash_id,sha256 FROM file_hashes
                 WHERE file_id=? ORDER BY hash_id DESC LIMIT 1""", (file_id,)).fetchone()
             if row is None or row["hash_id"] != hash_id:
@@ -140,6 +147,8 @@ class FIMDatabase:
 
     def events(self, limit=50):
         """Stream the most recent N records in insertion order."""
+        if limit is None:
+            return self.db.execute("SELECT * FROM event_log ORDER BY event_id")
         if limit < 1:
             raise ValueError("Limit must be positive")
         return self.db.execute("""

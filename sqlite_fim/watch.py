@@ -146,7 +146,7 @@ def read_batch(inbox, *, draining=False):
     return batch
 
 
-def monitor(root, store, approved, display):
+def monitor(root, store, approved, display, *, exit_requested=None):
     """Run from the main thread. Stop dispatch before draining accepted events."""
     initial = root.lstat()
     inbox = Queue()
@@ -165,12 +165,19 @@ def monitor(root, store, approved, display):
     check_root()
     for _ in os.walk(root, onerror=warn):
         pass
-    observer.start()
+    try:
+        observer.start()
+    except Exception:
+        observer.stop()
+        raise
     previous = signal.signal(signal.SIGINT, lambda *_: stop.set())
     try:
         print(f"Watching {root} recursively | {len(approved)} approved files | UTC | Ctrl+C to stop",
               flush=True)
         while not stop.is_set():
+            if exit_requested and exit_requested():
+                stop.set()
+                break
             batch = read_batch(inbox)
             check_root()
             if not observer.is_alive() or not all(e.is_alive() for e in observer.emitters):

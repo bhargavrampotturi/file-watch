@@ -4,9 +4,9 @@ from pathlib import Path
 import sqlite3
 import sys
 
-from datetime import datetime, timezone
 from tempfile import TemporaryDirectory
-from baseline import scan_directory
+from .application import create_reference
+from .display import print_event, report
 from .fim_db import FIMDatabase
 
 
@@ -18,46 +18,9 @@ def initialize(database, root):
     with TemporaryDirectory(dir=database.parent) as tmp:
         stage = Path(tmp) / "reference.db"
         with FIMDatabase(stage) as store:
-            store.db.execute("CREATE TABLE monitor_root(path TEXT PRIMARY KEY)")
-            store.db.execute("INSERT INTO monitor_root VALUES (?)", (str(root),))
-            store.db.commit()
-
-            def save(path, info, digest):
-                modified = datetime.fromtimestamp(info.st_mtime, timezone.utc)
-                ids = store.record(path, info.st_size, modified, digest, insert_only=True)
-                store.approve(*ids)
-                print(f"{str(path.relative_to(root))!r}  {info.st_size} bytes")
-                print(f"  SHA-256  {digest}")
-
-            snapshot = scan_directory(root, on_file=save)
-            if snapshot["errors"]:
-                raise OSError(f"Incomplete baseline: {snapshot['errors']}")
+            count = create_reference(store, root)
         database.hardlink_to(stage)
-    print(f"Approved {len(snapshot['files'])} files under {root}")
-
-
-def report(result, root):
-    for category, entries in result.items():
-        print(f"{category} ({len(entries)})")
-        for path in sorted(entries):
-            print(f"  {str(path.relative_to(root))!r}")
-            if category == "Modified":
-                old, new = entries[path]
-                print(f"    Baseline  {old}\n    Current   {new}")
-            elif category == "Unverified":
-                print(f"    {entries[path]}")
-    return int(bool(result["Unverified"]))
-
-
-def print_event(row):
-    print(f"#{row['event_id']}  {row['timestamp']}  {row['event_type']:<8} "
-          f"{row['detection_status']}  {row['file_path']!r}", flush=True)
-    if row["previous_path"]:
-        print(f"    From {row['previous_path']!r}", flush=True)
-    print(f"    Check     {row['detail']}", flush=True)
-    if (row["baseline_sha256"] and row["current_sha256"]
-            and row["current_sha256"] != row["baseline_sha256"]):
-        print(f"    Approved  {row['baseline_sha256']}\n    Current   {row['current_sha256']}", flush=True)
+    print(f"Approved {count} files under {root}")
 
 
 def main():
